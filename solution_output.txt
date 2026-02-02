@@ -1,0 +1,65 @@
+--- START SOLUTION GENERATION ---
+Data X:
+[1.0, 1.0]
+[1.0, 2.0]
+[1.0, 4.0]
+[1.0, 6.0]
+[1.0, 8.0]
+Data y: [3.0, 5.0, 9.0, 13.0, 17.0]
+
+--- Part (a): Hessian H = X^T X ---
+[5.0, 21.0]
+[21.0, 121.0]
+Eigenvalues: 124.6847, 1.3153
+
+--- Part (c.1): Constant eta = 0.05 ---
+Iteration 1:
+  w_old: [2.0000, 2.0000]
+  Grad: [5.0000, 21.0000]
+  w_new: [1.7500, 0.9500]
+  New Cost: 51.5700
+Iteration 2:
+  w_old: [1.7500, 0.9500]
+  Grad: [-18.3000, -111.3000]
+  w_new: [2.6650, 6.5150]
+  New Cost: 1398.1037
+
+--- Part (c.2): Decaying eta ---
+Iteration 1 (eta=0.067032):
+  w_old: [2.0000, 2.0000]
+  Grad: [5.0000, 21.0000]
+  w_new: [1.6648, 0.5923]
+  New Cost: 101.3348
+Iteration 2 (eta=0.044933):
+  w_old: [1.6648, 0.5923]
+  Grad: [-26.2369, -156.3667]
+  w_new: [2.8437, 7.6183]
+  New Cost: 2135.7570
+
+--- Part (e) Setup ---
+w_init: [2.0000, 2.0000]
+Gradient: [5.0000, 21.0000]
+Direction d: [-5.0000, -21.0000]
+
+--- Part (e.i) Binary Search ---
+Iter 1: Interval [0.0000, 1.0000]
+  m = 0.5000, phi(m) = 7006.500000
+  m+eps = 0.5010, phi(m+eps) = 7035.010948
+  phi(m) < phi(m+eps) -> Left half
+  New Interval: [0.0000, 0.5000]
+Iter 2: Interval [0.0000, 0.5000]
+  m = 0.2500, phi(m) = 1695.250000
+  m+eps = 0.2510, phi(m+eps) = 1709.286948
+  phi(m) < phi(m+eps) -> Left half
+  New Interval: [0.0000, 0.2500]
+
+--- Part (e.ii) Golden Section ---
+Iter 1: Interval [0.0000, 1.0000]
+  M1 = 0.2500, phi(M1) = 1695.250000
+  M2 = 0.7500, phi(M2) = 15936.250000
+  phi(M1) < phi(M2) -> New Interval [a, M2]
+  Reduced Interval: [0.0000, 0.7500]
+Iter 2: Interval [0.0000, 0.7500]
+  M1 = 0.1875, phi(M1) = 932.828125
+  M2 = 0.5625, phi(M2) = 8899.703125
+  Reduced Interval: [0.0000, 0.5625]

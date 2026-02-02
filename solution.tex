@@ -1,0 +1,345 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+
+\title{Linear Regression Assignment Solution}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section*{Problem Data}
+\begin{itemize}
+    \item Model: $\hat{y}_i = w_0 + w_1 x_i$
+    \item Dataset:
+    \begin{center}
+    \begin{tabular}{|c|c|c|}
+    \hline
+    $i$ & $x_i$ & $y_i$ \\
+    \hline
+    1 & 1 & 3 \\
+    2 & 2 & 5 \\
+    3 & 4 & 9 \\
+    4 & 6 & 13 \\
+    5 & 8 & 17 \\
+    \hline
+    \end{tabular}
+    \end{center}
+    \item Loss Function: $J(w_0, w_1) = \frac{1}{2} \sum_{i=1}^{5} (\hat{y}_i - y_i)^2$
+\end{itemize}
+
+\section*{Part (a)}
+\textbf{Formulate the Squared Error loss function $J(w_0, w_1)$ explicitly.}
+
+Let $X$ be the design matrix and $y$ be the target vector:
+\[
+X = \begin{bmatrix}
+1 & 1 \\
+1 & 2 \\
+1 & 4 \\
+1 & 6 \\
+1 & 8
+\end{bmatrix}, \quad
+y = \begin{bmatrix}
+3 \\
+5 \\
+9 \\
+13 \\
+17
+\end{bmatrix}, \quad
+w = \begin{bmatrix}
+w_0 \\
+w_1
+\end{bmatrix}
+\]
+The loss function is:
+\[
+J(w) = \frac{1}{2} (Xw - y)^T (Xw - y) = \frac{1}{2} \sum_{i=1}^5 (w_0 + w_1 x_i - y_i)^2
+\]
+
+\textbf{Compute the Hessian matrix of $J$ and prove convexity.}
+
+The Gradient is $\nabla J(w) = X^T(Xw - y)$.
+The Hessian is the second derivative:
+\[
+H = \nabla^2 J(w) = X^T X
+\]
+Computing $X^T X$:
+\[
+X^T X = \begin{bmatrix}
+1 & 1 & 1 & 1 & 1 \\
+1 & 2 & 4 & 6 & 8
+\end{bmatrix}
+\begin{bmatrix}
+1 & 1 \\
+1 & 2 \\
+1 & 4 \\
+1 & 6 \\
+1 & 8
+\end{bmatrix}
+= \begin{bmatrix}
+\sum 1 & \sum x_i \\
+\sum x_i & \sum x_i^2
+\end{bmatrix}
+\]
+Given $\sum x_i = 1+2+4+6+8 = 21$ and $\sum x_i^2 = 1+4+16+36+64 = 121$:
+\[
+H = \begin{bmatrix}
+5 & 21 \\
+21 & 121
+\end{bmatrix}
+\]
+To prove convexity, we check if $H$ is Positive Semi-Definite (PSD). A symmetric matrix is PSD if its eigenvalues are non-negative.
+The characteristic equation is $\det(H - \lambda I) = 0$:
+\[
+(5-\lambda)(121-\lambda) - (21)^2 = 0
+\]
+\[
+\lambda^2 - 126\lambda + (605 - 441) = 0 \Rightarrow \lambda^2 - 126\lambda + 164 = 0
+\]
+Solving for $\lambda$:
+\[
+\lambda = \frac{126 \pm \sqrt{126^2 - 4(164)}}{2} = \frac{126 \pm \sqrt{15876 - 656}}{2} = \frac{126 \pm \sqrt{15220}}{2}
+\]
+\[
+\sqrt{15220} \approx 123.37
+\]
+\[
+\lambda_1 \approx \frac{126 + 123.37}{2} \approx 124.68, \quad \lambda_2 \approx \frac{126 - 123.37}{2} \approx 1.31
+\]
+Since both eigenvalues $\lambda_1, \lambda_2 > 0$, the Hessian is positive definite. Thus, $J(w)$ is a strictly convex function.
+
+\section*{Part (b)}
+\textbf{Compute the gradient of the Squared Error loss function.}
+
+\[
+\nabla J = \begin{bmatrix}
+\frac{\partial J}{\partial w_0} \\
+\frac{\partial J}{\partial w_1}
+\end{bmatrix}
+= X^T (Xw - y)
+\]
+Substituting the sums:
+\[
+\nabla J = \begin{bmatrix}
+\sum (w_0 + w_1 x_i - y_i) \\
+\sum x_i (w_0 + w_1 x_i - y_i)
+\end{bmatrix}
+= \begin{bmatrix}
+5w_0 + 21w_1 - \sum y_i \\
+21w_0 + 121w_1 - \sum x_i y_i
+\end{bmatrix}
+\]
+Given $\sum y_i = 3+5+9+13+17 = 47$ and $\sum x_i y_i = 3 + 10 + 36 + 78 + 136 = 263$:
+\[
+\nabla J = \begin{bmatrix}
+5w_0 + 21w_1 - 47 \\
+21w_0 + 121w_1 - 263
+\end{bmatrix}
+\]
+
+\section*{Part (c)}
+\textbf{Perform two iterations of gradient descent.}
+Initial parameters: $w^{(0)} = [2, 2]^T$.
+
+\subsection*{1. Constant learning rate $\eta = 0.05$}
+
+\textbf{Iteration 1:}
+Compute Gradient at $w^{(0)}$:
+\[
+\nabla J(w^{(0)}) = \begin{bmatrix}
+5(2) + 21(2) - 47 \\
+21(2) + 121(2) - 263
+\end{bmatrix}
+= \begin{bmatrix}
+10 + 42 - 47 \\
+42 + 242 - 263
+\end{bmatrix}
+= \begin{bmatrix}
+5 \\
+21
+\end{bmatrix}
+\]
+Update:
+\[
+w^{(1)} = w^{(0)} - \eta \nabla J(w^{(0)}) = \begin{bmatrix}
+2 \\
+2
+\end{bmatrix} - 0.05 \begin{bmatrix}
+5 \\
+21
+\end{bmatrix}
+= \begin{bmatrix}
+2 - 0.25 \\
+2 - 1.05
+\end{bmatrix}
+= \begin{bmatrix}
+1.75 \\
+0.95
+\end{bmatrix}
+\]
+
+\textbf{Iteration 2:}
+Compute Gradient at $w^{(1)}$:
+\[
+\nabla J(w^{(1)}) = \begin{bmatrix}
+5(1.75) + 21(0.95) - 47 \\
+21(1.75) + 121(0.95) - 263
+\end{bmatrix}
+= \begin{bmatrix}
+8.75 + 19.95 - 47 \\
+36.75 + 114.95 - 263
+\end{bmatrix}
+= \begin{bmatrix}
+-18.3 \\
+-111.3
+\end{bmatrix}
+\]
+Update:
+\[
+w^{(2)} = w^{(1)} - 0.05 \nabla J(w^{(1)}) = \begin{bmatrix}
+1.75 \\
+0.95
+\end{bmatrix} - \begin{bmatrix}
+0.05(-18.3) \\
+0.05(-111.3)
+\end{bmatrix}
+\]
+\[
+w^{(2)} = \begin{bmatrix}
+1.75 + 0.915 \\
+0.95 + 5.565
+\end{bmatrix}
+= \begin{bmatrix}
+2.665 \\
+6.515
+\end{bmatrix}
+\]
+
+\subsection*{2. Exponentially decaying learning rate}
+$\eta_t = \eta_0 e^{-kt}$, with $\eta_0 = 0.1, k=0.4$.
+
+\textbf{Iteration 1 ($t=1$):}
+\[
+\eta_1 = 0.1 e^{-0.4(1)} = 0.1 e^{-0.4} \approx 0.1(0.67032) = 0.067032
+\]
+Gradient is same as initial: $\nabla J(w^{(0)}) = [5, 21]^T$.
+Update:
+\[
+w^{(1)} = \begin{bmatrix}
+2 \\
+2
+\end{bmatrix} - 0.067032 \begin{bmatrix}
+5 \\
+21
+\end{bmatrix}
+= \begin{bmatrix}
+2 - 0.33516 \\
+2 - 1.40767
+\end{bmatrix}
+= \begin{bmatrix}
+1.6648 \\
+0.5923
+\end{bmatrix}
+\]
+
+\textbf{Iteration 2 ($t=2$):}
+\[
+\eta_2 = 0.1 e^{-0.4(2)} = 0.1 e^{-0.8} \approx 0.1(0.44933) = 0.044933
+\]
+Compute Gradient at $w^{(1)} = [1.6648, 0.5923]^T$:
+\[
+\nabla J = \begin{bmatrix}
+5(1.6648) + 21(0.5923) - 47 \\
+21(1.6648) + 121(0.5923) - 263
+\end{bmatrix}
+= \begin{bmatrix}
+8.324 + 12.438 - 47 \\
+34.961 + 71.668 - 263
+\end{bmatrix}
+= \begin{bmatrix}
+-26.238 \\
+-156.371
+\end{bmatrix}
+\]
+Update:
+\[
+w^{(2)} = \begin{bmatrix}
+1.6648 \\
+0.5923
+\end{bmatrix} - 0.044933 \begin{bmatrix}
+-26.238 \\
+-156.371
+\end{bmatrix}
+= \begin{bmatrix}
+1.6648 + 1.179 \\
+0.5923 + 7.026
+\end{bmatrix}
+= \begin{bmatrix}
+2.844 \\
+7.618
+\end{bmatrix}
+\]
+
+\section*{Part (d)}
+\textbf{Comment on stability and convergence.}
+
+In both cases, the parameters move significantly away from the optimal region (which is near the Least Squares solution $w \approx [1, 2]^T$). The loss increases significantly.
+The maximum eigenvalue of the Hessian is $\lambda_{\max} \approx 125$.
+For Gradient Descent to be stable, the learning rate $\eta$ must satisfy $\eta < \frac{2}{\lambda_{\max}} \approx \frac{2}{125} = 0.016$.
+Both the constant rate $\eta=0.05$ and the decaying rates $\eta_1 \approx 0.067, \eta_2 \approx 0.045$ exceed this stability limit. Thus, the algorithm diverges (overshoots) in both cases. The decaying rate does not improve stability sufficiently because it starts too high.
+
+\section*{Part (e)}
+\textbf{Line Search.}
+minimize $\phi(\eta) = J(w + \eta d)$ where $w = [2, 2]^T$ and $d = -\nabla J(w) = [-5, -21]^T$.
+Initial Interval $[0, 1]$.
+
+\subsection*{(i) Binary Search}
+We compare $\phi(m)$ and $\phi(m + \epsilon)$ with $\epsilon = 10^{-3}$.
+If $\phi(m) < \phi(m+\epsilon)$, min is in $[a, m]$ (assuming unimodal/convex). Else in $[m, b]$.
+
+\textbf{Iteration 1:}
+Interval $[0, 1]$. Midpoint $m = 0.5$.
+Test points: $0.5$ and $0.501$.
+Values (computed numerically):
+$\phi(0.5) \approx 7006.5$
+$\phi(0.501) \approx 7035.0$
+Since $\phi(0.5) < \phi(0.501)$, the function is increasing at $m$. Minimum is to the left.
+New Interval: $[0, 0.5]$.
+
+\textbf{Iteration 2:}
+Interval $[0, 0.5]$. Midpoint $m = 0.25$.
+Test points: $0.25$ and $0.251$.
+Values:
+$\phi(0.25) \approx 1695.25$
+$\phi(0.251) \approx 1709.29$
+Since $\phi(0.25) < \phi(0.251)$, minimum is to the left.
+New Interval: $[0, 0.25]$.
+
+\subsection*{(ii) Golden-Section Search}
+Initial Interval $I_0 = [0, 1]$.
+Interior points: $M_1 = 0.25$, $M_2 = 0.75$ (as given).
+
+\textbf{Iteration 1:}
+Evaluate $\phi(M_1)$ and $\phi(M_2)$.
+$\phi(0.25) \approx 1695.25$
+$\phi(0.75) \approx 15936.25$
+Since $\phi(M_1) < \phi(M_2)$, the minimum lies in $[a, M_2] = [0, 0.75]$.
+Reduced Interval: $[0, 0.75]$.
+
+\textbf{Iteration 2:}
+We need valid $M_1, M_2$ in $[0, 0.75]$.
+Let's choose them using the same ratios $1/4$ and $3/4$ of the new interval length $L=0.75$.
+$M_1' = 0 + 0.25(0.75) = 0.1875$.
+$M_2' = 0 + 0.75(0.75) = 0.5625$.
+Evaluate:
+$\phi(0.1875) \approx 932.8$
+$\phi(0.5625) \approx 8899.7$
+Since $\phi(M_1') < \phi(M_2')$, the minimum is in $[0, M_2'] = [0, 0.5625]$.
+Reduced Interval: $[0, 0.5625]$.
+
+\end{document}
